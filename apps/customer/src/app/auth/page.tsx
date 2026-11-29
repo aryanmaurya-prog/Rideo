@@ -10,6 +10,7 @@ export default function AuthPage() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [securityCode, setSecurityCode] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [isSignup, setIsSignup] = useState(false);
   const [error, setError] = useState('');
@@ -27,7 +28,9 @@ export default function AuthPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(
-          isSignup ? { email, password, displayName } : { email, password },
+          isSignup
+            ? { email, password, displayName, securityCode }
+            : { email, password },
         ),
       });
       let data: { message?: string; accessToken?: string; user?: { displayName?: string } };
@@ -114,6 +117,21 @@ export default function AuthPage() {
             value={password}
             onChange={(event) => setPassword(event.target.value)}
           />
+          {isSignup && (
+            <>
+              <label htmlFor="securityCode">Security Code (for password recovery)</label>
+              <input
+                id="securityCode"
+                name="securityCode"
+                type="password"
+                autoComplete="off"
+                minLength={3}
+                required
+                value={securityCode}
+                onChange={(event) => setSecurityCode(event.target.value)}
+              />
+            </>
+          )}
           <button className="button" type="submit" disabled={loading}>
             {loading ? 'Please wait...' : isSignup ? 'Create account' : 'Sign in'}
           </button>
@@ -131,6 +149,11 @@ export default function AuthPage() {
             {isSignup ? 'Sign in' : 'Create one'}
           </button>
         </p>
+        {!isSignup && (
+          <p style={{ marginTop: 12 }}>
+            <Link className="text-link" href="/auth/forgot-password">Forgot Password?</Link>
+          </p>
+        )}
         <p style={{ marginTop: 18, fontSize: 12 }}>By continuing, you agree to our <Link className="text-link" href="/terms">Terms</Link> and <Link className="text-link" href="/privacy">Privacy Policy</Link>.</p>
       </section>
     </main>

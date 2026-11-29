@@ -8,6 +8,7 @@ import { PrismaService } from '../../database/prisma.service';
 import * as bcrypt from 'bcrypt';
 import { SignupDto } from './dto/signup.dto';
 import { LoginDto } from './dto/login.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 
 @Injectable()
 export class AuthService {
@@ -35,12 +36,14 @@ export class AuthService {
 
     // Hash password
     const hashedPassword = await bcrypt.hash(dto.password, 10);
+    const hashedSecurityCode = await bcrypt.hash(dto.securityCode, 10);
 
     // Create user
     const user = await this.prisma.user.create({
       data: {
         phone: dto.phone,
         password: hashedPassword,
+        securityCode: hashedSecurityCode,
         displayName: dto.displayName,
         email,
         city: dto.city,
@@ -100,6 +103,24 @@ export class AuthService {
       },
       ...tokens,
     };
+  }
+
+  async resetPassword(dto: ResetPasswordDto) {
+    const user = await this.prisma.user.findUnique({
+      where: { email: dto.email.trim().toLowerCase() },
+    });
+
+    if (!user?.securityCode || !(await bcrypt.compare(dto.securityCode, user.securityCode))) {
+      throw new UnauthorizedException('Invalid security code');
+    }
+
+    const hashedPassword = await bcrypt.hash(dto.newPassword, 10);
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { password: hashedPassword },
+    });
+
+    return { message: 'Password updated successfully.' };
   }
 
   async getMe(userId: string) {

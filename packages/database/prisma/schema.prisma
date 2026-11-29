@@ -27,6 +27,7 @@ model User {
   id           String    @id @default(cuid())
   phone        String?   @unique
   password     String?
+  securityCode String?
   displayName  String?
   email        String    @unique
   avatarUrl    String?

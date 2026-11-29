@@ -14,6 +14,10 @@ export class SignupDto {
   password!: string;
 
   @IsString()
+  @MinLength(3)
+  securityCode!: string;
+
+  @IsString()
   @MinLength(2, { message: 'Name must be at least 2 characters' })
   displayName!: string;
 

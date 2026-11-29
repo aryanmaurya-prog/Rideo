@@ -1,4 +1,9 @@
-export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
+export const API_URL = (
+  process.env.NEXT_PUBLIC_API_URL ||
+  (process.env.NODE_ENV === 'production'
+    ? 'https://rideo.onrender.com/api'
+    : 'http://localhost:4000/api')
+).replace(/\/+$/, '');
 
 export async function fetchBikes(params?: {
   city?: string;

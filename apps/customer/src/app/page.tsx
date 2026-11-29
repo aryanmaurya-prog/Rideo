@@ -98,10 +98,6 @@ export default async function HomePage() {
                 <span>12,847 rides</span>
               </div>
               <div className="trust-item">
-                <strong>12 min</strong>
-                <span>avg delivery</span>
-              </div>
-              <div className="trust-item">
                 <strong>24/7</strong>
                 <span>support</span>
               </div>
